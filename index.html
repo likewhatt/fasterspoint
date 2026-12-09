@@ -359,23 +359,29 @@ footer{text-align:center;color:#6b6585;font-size:.82rem;margin-top:42px}
     list.appendChild(el);
   });
 
-  /* Download counters: per app, total shown in About Maker */
+  /* Global download counters (shared by all visitors) via CountAPI.
+     Shown number = starting base + real downloads counted online. */
+  var CAPI='https://countapi.mileshilliard.com/api/v1';
   var DL_BASE={fasterboard:1526},DL={};
-  Object.keys(DL_BASE).forEach(function(id){
-    DL[id]=DL_BASE[id];
-    try{var sv=parseInt(localStorage.getItem('fp_dl_'+id),10);if(sv>=DL_BASE[id])DL[id]=sv;}catch(e){}
-  });
+  function dlKey(id){return 'fasterspoint_'+id+'_downloads';}
+  Object.keys(DL_BASE).forEach(function(id){DL[id]=DL_BASE[id];});
   function showDl(){
     var total=0;Object.keys(DL).forEach(function(k){total+=DL[k];});
     [].forEach.call(document.querySelectorAll('.dlNum'),function(el){el.textContent=(DL[el.getAttribute('data-app')]||0).toLocaleString('en-US');});
     [].forEach.call(document.querySelectorAll('.dlTotal'),function(el){el.textContent=total.toLocaleString('en-US');});
   }
+  function setFrom(id,j){var v=parseInt(j&&j.value,10);if(v>=0){DL[id]=DL_BASE[id]+v;showDl();}}
   showDl();
+  Object.keys(DL_BASE).forEach(function(id){
+    try{fetch(CAPI+'/get/'+dlKey(id)).then(function(r){return r.ok?r.json():null;}).then(function(j){setFrom(id,j);}).catch(function(){});}catch(e){}
+  });
   [].forEach.call(document.querySelectorAll('[data-app].dl'),function(btn){
+    var last=0;
     btn.addEventListener('click',function(){
       var id=btn.getAttribute('data-app');if(!(id in DL))return;
+      var now=Date.now();if(now-last<5000)return;last=now; /* ignore rapid repeat taps */
       DL[id]++;showDl();
-      try{localStorage.setItem('fp_dl_'+id,String(DL[id]));}catch(e){}
+      try{fetch(CAPI+'/hit/'+dlKey(id),{keepalive:true}).then(function(r){return r.ok?r.json():null;}).then(function(j){setFrom(id,j);}).catch(function(){});}catch(e){}
     });
   });
 
