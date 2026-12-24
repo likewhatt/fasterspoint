@@ -4,41 +4,57 @@
 <meta name="robots" content="noindex">
 <title>Fasterboard Admin</title>
 <style>
-:root{color-scheme:light;--bg:#f3f2f8;--card:#fff;--ink:#1b1830;--mute:#66617d;--line:#d9d6e6;--key:#6d3ee0;--bad:#c22f45}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#15131f;--card:#211e30;--ink:#eeecf7;--mute:#a29db8;--line:#38344c;--key:#9b76ff;--bad:#ff6b7d}}
-*{box-sizing:border-box}
-body{margin:0 auto;max-width:44rem;padding:1rem;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-h1{margin:.5rem 0 1rem;font-size:1.6rem}
-input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.55rem .75rem}
-input{width:100%;margin-bottom:.6rem}
-button{cursor:pointer;border-bottom-width:4px;font-weight:600}
-button:active{border-bottom-width:1px;margin-top:3px}
+:root{color-scheme:light;--bg:#f5f6fa;--card:#fff;--ink:#17192b;--mute:#676b82;--line:#e2e4ee;--key:#5b45d6;--bad:#c02b45;--good:#137a52;--warn:#935c00}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11131f;--card:#1a1d2d;--ink:#eceefa;--mute:#9a9fbb;--line:#2d3147;--key:#8b78ff;--bad:#ff7489;--good:#4fd1a0;--warn:#f2b755}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:.9rem 1rem}
+header div,main{max-width:64rem;margin:0 auto}
+header div{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+h1{margin:0;font-size:1.15rem;letter-spacing:-.01em}
+main{padding:1rem}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.55rem .8rem}
+input{width:100%}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--key)}button:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--key);outline-offset:2px}
 .go{background:var(--key);border-color:var(--key);color:#fff}
 .bad{color:var(--bad)}
-.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-start}
-article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.8rem;margin:.6rem 0;overflow-wrap:anywhere}
-small{color:var(--mute);display:block;margin-bottom:.5rem}
-img{max-width:100%;margin-top:.6rem;border-radius:8px}
-#msg{color:var(--bad);min-height:1.4em}
+.row{display:flex;gap:.5rem;flex-wrap:wrap}
+#login{max-width:22rem;margin:3rem auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.5rem;display:grid;gap:.75rem}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.6rem;margin-bottom:1rem}
+#stats button{text-align:left;padding:.8rem 1rem;border-radius:12px;color:var(--mute);font-weight:500}
+#stats b{display:block;font-size:1.7rem;color:var(--ink);font-variant-numeric:tabular-nums}
+#stats button[aria-pressed=true]{border-color:var(--key);box-shadow:inset 0 0 0 1px var(--key)}
+.tools{display:grid;grid-template-columns:1fr auto;gap:.5rem;margin-bottom:.75rem}
+article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;margin:.6rem 0;overflow-wrap:anywhere}
+.head{display:flex;justify-content:space-between;gap:.75rem;align-items:start}
+.tag{font-size:.8rem;font-weight:600;border:1px solid;border-radius:99px;padding:.1rem .6rem;color:var(--mute)}
+.Active{color:var(--good)}.Pending{color:var(--warn)}.Expired{color:var(--bad)}
+small{color:var(--mute);display:block}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.5rem;margin:.8rem 0}
+dt{color:var(--mute);font-size:.8rem}dd{margin:0;font-weight:600}
+img{max-width:100%;margin-top:.75rem;border-radius:8px}
+#msg{color:var(--bad);text-align:center;min-height:1.5em}
 </style></head><body>
-<h1>Fasterboard Admin</h1>
+<header><div><h1>Fasterboard Admin</h1><button id="out" hidden>Log out</button></div></header>
+<main>
 <div id="login">
 <input id="em" type="email" placeholder="Admin email" autocomplete="username">
 <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
 <button class="go" id="in">Log in</button>
 </div>
 <div id="panel" hidden>
-<input id="q" type="search" placeholder="Search name or email">
-<div class="row"><select id="f"><option value="">All users</option><option>Pending</option><option>Active</option><option>Expired</option><option>Inactive</option></select>
-<button id="re">Refresh</button><button id="out">Log out</button></div>
+<div id="stats"></div>
+<div class="tools"><input id="q" type="search" placeholder="Search name or email" aria-label="Search users"><button id="re">Refresh</button></div>
 <div id="list"></div>
 </div>
 <p id="msg" role="status"></p>
+</main>
 <script>
 const BASE='https://ineqvvjfyalvznmwhduq.supabase.co',KEY='sb_publishable_cuiG4FiLt4EywczCy5ZvmA_4DW1osBV';
 const PLANS={basic:{devices:1,days:9999,price:499},pro:{devices:3,days:9999,price:1499}};
 const $=id=>document.getElementById(id);
-let token='',users=[];
+let token='',users=[],filter='';
 const say=t=>$('msg').textContent=t;
 async function api(path,method='GET',body){
   const h={apikey:KEY,'Content-Type':'application/json',Prefer:'return=representation'};
@@ -72,7 +88,7 @@ async function load(){
   const pay=Object.fromEntries(p.map(x=>[x.id,x]));
   users=u.map(({id,data:d})=>{
     const x={id,email:val(d.email)||'?',name:val(d.name)||'',plan:val(d.plan)||'',end:Date.parse(val(d.expiresAt)||'')||0,
-      ok:val(d.approved)===true,pay:val(pay[id]&&pay[id].status),want:val(pay[id]&&pay[id].plan)};
+      ok:val(d.approved)===true,max:Number(val(d.maxDevices))||0,used:(d.devices&&d.devices.arrayValue&&d.devices.arrayValue.values||[]).length,asked:Date.parse(val(d.requestedAt)||'')||0,pay:val(pay[id]&&pay[id].status),want:val(pay[id]&&pay[id].plan)};
     x.state=x.pay==='pending'?'Pending':x.ok?(x.end&&x.end<Date.now()?'Expired':'Active'):'Inactive';
     return x;
   }).sort((a,b)=>(b.state==='Pending')-(a.state==='Pending')||a.email.localeCompare(b.email));
@@ -89,14 +105,30 @@ function button(parent,label,cls,fn,confirmFirst){
   };
 }
 function draw(){
-  const q=$('q').value.toLowerCase(),f=$('f').value,list=$('list');
+  const q=$('q').value.toLowerCase(),f=filter,list=$('list');
   const shown=users.filter(u=>(!f||u.state===f)&&(u.email+u.name).toLowerCase().includes(q));
+  const stats=$('stats');stats.textContent='';
+  const count=fn=>users.filter(fn).length;
+  const card=(label,n,key)=>{
+    const c=el('button','',stats);el('b',n,c);c.append(label);
+    if(key===null){c.disabled=true;c.style.opacity=1;return}
+    c.setAttribute('aria-pressed',filter===key);c.onclick=()=>{filter=key;draw()};
+  };
+  card('Total users',users.length,'');
+  for(const k of ['Active','Pending','Expired','Inactive'])card(k,count(u=>u.state===k),k);
+  card('Active Basic',count(u=>u.state==='Active'&&u.plan==='basic'),null);
+  card('Active Pro',count(u=>u.state==='Active'&&u.plan==='pro'),null);
   list.textContent='';
-  if(!shown.length)el('p','No users match.',list);
+  if(!shown.length)el('p',users.length?'No users match.':'No users yet. New sign-ups appear here.',list);
+  const day=ms=>ms?new Date(ms).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'-';
   for(const u of shown){
-    const a=el('article','',list);
-    el('strong',u.name||u.email,a);
-    el('small',[u.email,u.state,u.plan,u.end?'ends '+new Date(u.end).toLocaleDateString():''].filter(Boolean).join(', '),a);
+    const a=el('article','',list),head=el('div','',a,'head'),who=el('div','',head);
+    el('strong',u.name||u.email,who);el('small',u.email,who);
+    el('span',u.state,head,'tag '+u.state);
+    const dl=el('dl','',a);
+    for(const [k,v] of [['Plan',u.plan||(u.ok?'Full access':'-')],['Devices',u.used+(u.max?' of '+u.max:'')],['Expires',day(u.end)],['Joined',day(u.asked)]]){
+      const d=el('div','',dl);el('dt',k,d);el('dd',v,d);
+    }
     const row=el('div','',a,'row');
     const done=fn=>async()=>{await fn();await load()};
     const plan=PLANS[u.want];
@@ -118,19 +150,19 @@ function draw(){
     button(row,'Reset devices','',done(()=>change('users',u.id,{devices:{arrayValue:{}}})),true);
   }
 }
-function logout(){token='';users=[];$('list').textContent='';$('panel').hidden=true;$('login').hidden=false}
+function logout(){token='';users=[];$('list').textContent='';$('panel').hidden=true;$('out').hidden=true;filter='';$('login').hidden=false}
 $('in').onclick=async()=>{
   say('Logging in…');
   try{
     const j=await api('/auth/v1/token?grant_type=password','POST',{email:$('em').value.trim(),password:$('pw').value});
     token=j.access_token;
     if(await api('/rest/v1/rpc/is_admin','POST',{})!==true){logout();throw Error('This account is not an admin.')}
-    $('pw').value='';$('login').hidden=true;$('panel').hidden=false;
+    $('pw').value='';$('login').hidden=true;$('panel').hidden=false;$('out').hidden=false;
     await load();
   }catch(e){say(e.message)}
 };
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('in').click()};
-$('q').oninput=$('f').onchange=draw;
+$('q').oninput=draw;
 $('re').onclick=()=>load().catch(e=>say(e.message));
 $('out').onclick=()=>{logout();say('')};
 </script>
