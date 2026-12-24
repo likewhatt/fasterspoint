@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fasterboard Admin</title>
+<style>
+:root{color-scheme:light;--bg:#f3f2f8;--card:#fff;--ink:#1b1830;--mute:#66617d;--line:#d9d6e6;--key:#6d3ee0;--bad:#c22f45}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#15131f;--card:#211e30;--ink:#eeecf7;--mute:#a29db8;--line:#38344c;--key:#9b76ff;--bad:#ff6b7d}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:44rem;padding:1rem;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+h1{margin:.5rem 0 1rem;font-size:1.6rem}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.55rem .75rem}
+input{width:100%;margin-bottom:.6rem}
+button{cursor:pointer;border-bottom-width:4px;font-weight:600}
+button:active{border-bottom-width:1px;margin-top:3px}
+.go{background:var(--key);border-color:var(--key);color:#fff}
+.bad{color:var(--bad)}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-start}
+article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.8rem;margin:.6rem 0;overflow-wrap:anywhere}
+small{color:var(--mute);display:block;margin-bottom:.5rem}
+img{max-width:100%;margin-top:.6rem;border-radius:8px}
+#msg{color:var(--bad);min-height:1.4em}
+</style></head><body>
+<h1>Fasterboard Admin</h1>
+<div id="login">
+<input id="em" type="email" placeholder="Admin email" autocomplete="username">
+<input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+<button class="go" id="in">Log in</button>
+</div>
+<div id="panel" hidden>
+<input id="q" type="search" placeholder="Search name or email">
+<div class="row"><select id="f"><option value="">All users</option><option>Pending</option><option>Active</option><option>Expired</option><option>Inactive</option></select>
+<button id="re">Refresh</button><button id="out">Log out</button></div>
+<div id="list"></div>
+</div>
+<p id="msg" role="status"></p>
+<script>
+const BASE='https://ineqvvjfyalvznmwhduq.supabase.co',KEY='sb_publishable_cuiG4FiLt4EywczCy5ZvmA_4DW1osBV';
+const PLANS={basic:{devices:1,days:9999,price:499},pro:{devices:3,days:9999,price:1499}};
+const $=id=>document.getElementById(id);
+let token='',users=[];
+const say=t=>$('msg').textContent=t;
+async function api(path,method='GET',body){
+  const h={apikey:KEY,'Content-Type':'application/json',Prefer:'return=representation'};
+  if(token)h.Authorization='Bearer '+token;
+  const r=await fetch(BASE+path,{method,headers:h,body:body&&JSON.stringify(body)});
+  const j=await r.json().catch(()=>null);
+  if(r.status===401){logout();throw Error('Session ended. Log in again.')}
+  if(!r.ok)throw Error(j&&(j.msg||j.message)||'Request failed ('+r.status+')');
+  return j;
+}
+const S=v=>({stringValue:v}),B=v=>({booleanValue:v}),T=ms=>({timestampValue:new Date(ms).toISOString()});
+const val=f=>f?Object.values(f)[0]:undefined;
+const at=(col,id)=>`/rest/v1/docs?col=eq.${col}&id=eq.${encodeURIComponent(id)}`;
+async function change(col,id,set){
+  const [row]=await api(at(col,id)+'&select=data');
+  if(!row)throw Error('Record not found. Tap Refresh.');
+  const out=await api(at(col,id),'PATCH',{data:{...row.data,...set}});
+  if(!out.length)throw Error('Permission denied.');
+}
+async function all(col,select){
+  let out=[];
+  for(let from=0;;from+=1000){
+    const page=await api(`/rest/v1/docs?col=eq.${col}&select=${select}&order=id&limit=1000&offset=${from}`);
+    out=out.concat(page);
+    if(page.length<1000)return out;
+  }
+}
+async function load(){
+  say('Loading…');
+  const [u,p]=await Promise.all([all('users','id,data'),all('payments','id,status:data->status,plan:data->plan')]);
+  const pay=Object.fromEntries(p.map(x=>[x.id,x]));
+  users=u.map(({id,data:d})=>{
+    const x={id,email:val(d.email)||'?',name:val(d.name)||'',plan:val(d.plan)||'',end:Date.parse(val(d.expiresAt)||'')||0,
+      ok:val(d.approved)===true,pay:val(pay[id]&&pay[id].status),want:val(pay[id]&&pay[id].plan)};
+    x.state=x.pay==='pending'?'Pending':x.ok?(x.end&&x.end<Date.now()?'Expired':'Active'):'Inactive';
+    return x;
+  }).sort((a,b)=>(b.state==='Pending')-(a.state==='Pending')||a.email.localeCompare(b.email));
+  say('');draw();
+}
+function el(tag,text,parent,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e}
+function button(parent,label,cls,fn,confirmFirst){
+  const b=el('button',label,parent,cls);
+  b.onclick=async()=>{
+    if(confirmFirst&&b.textContent===label){b.textContent='Tap again to '+label.toLowerCase();return}
+    b.disabled=true;
+    try{await fn()}catch(e){say(e.message)}
+    b.disabled=false;
+  };
+}
+function draw(){
+  const q=$('q').value.toLowerCase(),f=$('f').value,list=$('list');
+  const shown=users.filter(u=>(!f||u.state===f)&&(u.email+u.name).toLowerCase().includes(q));
+  list.textContent='';
+  if(!shown.length)el('p','No users match.',list);
+  for(const u of shown){
+    const a=el('article','',list);
+    el('strong',u.name||u.email,a);
+    el('small',[u.email,u.state,u.plan,u.end?'ends '+new Date(u.end).toLocaleDateString():''].filter(Boolean).join(', '),a);
+    const row=el('div','',a,'row');
+    const done=fn=>async()=>{await fn();await load()};
+    const plan=PLANS[u.want];
+    if(u.state==='Pending'&&plan){
+      button(row,`Approve ${u.want} (Rs ${plan.price})`,'go',done(async()=>{
+        await change('users',u.id,{approved:B(true),plan:S(u.want),maxDevices:{integerValue:String(plan.devices)},
+          expiresAt:T(Date.now()+plan.days*864e5),approvedAt:T(Date.now()),devices:{arrayValue:{}}});
+        await change('payments',u.id,{status:S('approved')});
+      }));
+      button(row,'Reject','bad',done(()=>change('payments',u.id,{status:S('rejected')})),true);
+      button(row,'Screenshot','',async()=>{
+        const [r]=await api(at('payments',u.id)+'&select=shot:data->screenshot');
+        if(!r||!val(r.shot))throw Error('No screenshot found.');
+        const img=a.querySelector('img')||el('img','',a);
+        img.alt='Payment screenshot';img.src='data:image/jpeg;base64,'+val(r.shot);
+      });
+    }
+    button(row,u.ok?'Revoke':'Activate free',u.ok?'bad':'',done(()=>change('users',u.id,{approved:B(!u.ok)})),true);
+    button(row,'Reset devices','',done(()=>change('users',u.id,{devices:{arrayValue:{}}})),true);
+  }
+}
+function logout(){token='';users=[];$('list').textContent='';$('panel').hidden=true;$('login').hidden=false}
+$('in').onclick=async()=>{
+  say('Logging in…');
+  try{
+    const j=await api('/auth/v1/token?grant_type=password','POST',{email:$('em').value.trim(),password:$('pw').value});
+    token=j.access_token;
+    if(await api('/rest/v1/rpc/is_admin','POST',{})!==true){logout();throw Error('This account is not an admin.')}
+    $('pw').value='';$('login').hidden=true;$('panel').hidden=false;
+    await load();
+  }catch(e){say(e.message)}
+};
+$('pw').onkeydown=e=>{if(e.key==='Enter')$('in').click()};
+$('q').oninput=$('f').onchange=draw;
+$('re').onclick=()=>load().catch(e=>say(e.message));
+$('out').onclick=()=>{logout();say('')};
+</script>
+</body></html>
