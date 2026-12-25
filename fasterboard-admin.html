@@ -4,55 +4,41 @@
 <meta name="robots" content="noindex">
 <title>Fasterboard Admin</title>
 <style>
-:root{color-scheme:light;--bg:#f5f6fa;--card:#fff;--ink:#17192b;--mute:#676b82;--line:#e2e4ee;--key:#5b45d6;--key2:#8f3fd1;--bad:#c02b45;--good:#137a52;--warn:#935c00;--ring:0 1px 2px rgba(20,20,40,.04)}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11131f;--card:#1a1d2d;--ink:#eceefa;--mute:#9a9fbb;--line:#2d3147;--key:#8b78ff;--key2:#b98bff;--bad:#ff7489;--good:#4fd1a0;--warn:#f2b755;--ring:0 1px 2px rgba(0,0,0,.3)}}
+:root{color-scheme:light;--bg:#f5f6fa;--card:#fff;--ink:#17192b;--mute:#676b82;--line:#e2e4ee;--key:#5b45d6;--bad:#c02b45;--good:#137a52;--warn:#935c00}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11131f;--card:#1a1d2d;--ink:#eceefa;--mute:#9a9fbb;--line:#2d3147;--key:#8b78ff;--bad:#ff7489;--good:#4fd1a0;--warn:#f2b755}}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{background:var(--card);border-bottom:1px solid var(--line);padding:.9rem 1rem;position:sticky;top:0;z-index:5}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:.9rem 1rem}
 header div,main{max-width:64rem;margin:0 auto}
 header div{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
-h1{margin:0;font-size:1.2rem;letter-spacing:-.01em;display:flex;align-items:center;gap:.5rem}
-h1 span{width:1.8rem;height:1.8rem;border-radius:8px;background:linear-gradient(135deg,var(--key),var(--key2));display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:1rem}
+h1{margin:0;font-size:1.15rem;letter-spacing:-.01em}
 main{padding:1rem}
 input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.55rem .8rem}
 input{width:100%}
-button{cursor:pointer;font-weight:600;transition:border-color .12s,background .12s}
-button:hover{border-color:var(--key)}button:disabled{opacity:.5;cursor:default}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--key)}button:disabled{opacity:.5}
 :focus-visible{outline:2px solid var(--key);outline-offset:2px}
-.go{background:linear-gradient(135deg,var(--key),var(--key2));border-color:var(--key);color:#fff;box-shadow:var(--ring)}
+.go{background:var(--key);border-color:var(--key);color:#fff}
 .bad{color:var(--bad)}
 .row{display:flex;gap:.5rem;flex-wrap:wrap}
-#login{max-width:22rem;margin:4.5rem auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:2rem;display:grid;gap:.8rem;box-shadow:0 8px 28px rgba(20,10,60,.08)}
-#login h2{margin:0 0 .3rem;font-size:1.3rem;text-align:center}
-#login p{margin:0 0 .4rem;color:var(--mute);text-align:center;font-size:.9rem}
-#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.6rem;margin-bottom:1.1rem}
-#stats button{text-align:left;padding:.9rem 1rem;border-radius:12px;color:var(--mute);font-weight:500;box-shadow:var(--ring)}
+#login{max-width:22rem;margin:3rem auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.5rem;display:grid;gap:.75rem}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.6rem;margin-bottom:1rem}
+#stats button{text-align:left;padding:.8rem 1rem;border-radius:12px;color:var(--mute);font-weight:500}
 #stats b{display:block;font-size:1.7rem;color:var(--ink);font-variant-numeric:tabular-nums}
 #stats button[aria-pressed=true]{border-color:var(--key);box-shadow:inset 0 0 0 1px var(--key)}
 .tools{display:grid;grid-template-columns:1fr auto;gap:.5rem;margin-bottom:.75rem}
-article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem;margin:.7rem 0;overflow-wrap:anywhere;box-shadow:var(--ring)}
-article.Pending{border-color:var(--warn)}
-.avatar{width:2.3rem;height:2.3rem;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--key);flex:none}
-.who{display:flex;gap:.7rem;align-items:center}
+article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;margin:.6rem 0;overflow-wrap:anywhere}
 .head{display:flex;justify-content:space-between;gap:.75rem;align-items:start}
-.tag{font-size:.78rem;font-weight:700;border:1px solid;border-radius:99px;padding:.15rem .65rem;color:var(--mute);white-space:nowrap}
-.tag.Active{color:var(--good);border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent)}
-.tag.Pending{color:var(--warn);border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
-.tag.Expired{color:var(--bad);border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
-.tag.Inactive{background:var(--bg)}
-.new{font-size:.72rem;font-weight:700;color:var(--key);background:color-mix(in srgb,var(--key) 14%,transparent);border-radius:99px;padding:.1rem .55rem;margin-left:.4rem}
+.tag{font-size:.8rem;font-weight:600;border:1px solid;border-radius:99px;padding:.1rem .6rem;color:var(--mute)}
+.Active{color:var(--good)}.Pending{color:var(--warn)}.Expired{color:var(--bad)}
 small{color:var(--mute);display:block}
-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.6rem;margin:.9rem 0;background:var(--bg);border-radius:10px;padding:.7rem .8rem}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.5rem;margin:.8rem 0}
 dt{color:var(--mute);font-size:.8rem}dd{margin:0;font-weight:600}
 img{max-width:100%;margin-top:.75rem;border-radius:8px}
-#msg{color:var(--bad);text-align:center;min-height:1.5em;font-weight:600}
-.grant{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;background:var(--bg);border-radius:10px;padding:.6rem .7rem;margin-top:.7rem}
-.grant select{flex:1;min-width:8rem}
+#msg{color:var(--bad);text-align:center;min-height:1.5em}
 </style></head><body>
-<header><div><h1><span>F</span>Fasterboard Admin</h1><button id="out" hidden>Log out</button></div></header>
+<header><div><h1>Fasterboard Admin</h1><button id="out" hidden>Log out</button></div></header>
 <main>
 <div id="login">
-<h2>Admin sign in</h2><p>Manage Fasterboard users and plans</p>
 <input id="em" type="email" placeholder="Admin email" autocomplete="username">
 <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
 <button class="go" id="in">Log in</button>
@@ -100,15 +86,12 @@ async function load(){
   say('Loading…');
   const [u,p]=await Promise.all([all('users','id,data'),all('payments','id,status:data->status,plan:data->plan')]);
   const pay=Object.fromEntries(p.map(x=>[x.id,x]));
-  const rank={Pending:0,Active:1,Expired:2,Inactive:3};
   users=u.map(({id,data:d})=>{
     const x={id,email:val(d.email)||'?',name:val(d.name)||'',plan:val(d.plan)||'',end:Date.parse(val(d.expiresAt)||'')||0,
-      ok:val(d.approved)===true,max:Number(val(d.maxDevices))||0,used:(d.devices&&d.devices.arrayValue&&d.devices.arrayValue.values||[]).length,asked:Date.parse(val(d.requestedAt)||'')||0,
-      pay:val(pay[id]&&pay[id].status),want:val(pay[id]&&pay[id].plan),hasPay:!!pay[id]};
+      ok:val(d.approved)===true,max:Number(val(d.maxDevices))||0,used:(d.devices&&d.devices.arrayValue&&d.devices.arrayValue.values||[]).length,asked:Date.parse(val(d.requestedAt)||'')||0,pay:val(pay[id]&&pay[id].status),want:val(pay[id]&&pay[id].plan)};
     x.state=x.pay==='pending'?'Pending':x.ok?(x.end&&x.end<Date.now()?'Expired':'Active'):'Inactive';
     return x;
-  }).sort((a,b)=>rank[a.state]-rank[b.state]||b.asked-a.asked);
-  const newest=users.filter(u=>u.asked).sort((a,b)=>b.asked-a.asked)[0]?.id;
+  }).sort((a,b)=>(b.state==='Pending')-(a.state==='Pending')||a.email.localeCompare(b.email));
   say('');draw();
 }
 function el(tag,text,parent,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e}
@@ -139,50 +122,30 @@ function draw(){
   if(!shown.length)el('p',users.length?'No users match.':'No users yet. New sign-ups appear here.',list);
   const day=ms=>ms?new Date(ms).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'-';
   for(const u of shown){
-    const a=el('article','',list,'card '+u.state),head=el('div','',a,'head'),who=el('div','',head,'who');
-    el('div',(u.name||u.email)[0].toUpperCase(),who,'avatar');
-    const names=el('div','',who);
-    el('strong',u.name||u.email,names);el('small',u.email,names);
-    const tagwrap=el('div','',head);
-    el('span',u.state,tagwrap,'tag '+u.state);
-    if(u.id===newest){el('span','New',tagwrap,'new')}
+    const a=el('article','',list),head=el('div','',a,'head'),who=el('div','',head);
+    el('strong',u.name||u.email,who);el('small',u.email,who);
+    el('span',u.state,head,'tag '+u.state);
     const dl=el('dl','',a);
-    for(const [k,v] of [['Plan',u.plan?(u.plan[0].toUpperCase()+u.plan.slice(1)):(u.ok?'Full access':'-')],
-      ['Devices',u.used+(u.max?' of '+u.max:' unlimited')],['Expires',u.end?day(u.end):'-'],['Joined',u.asked?day(u.asked):'-']]){
+    for(const [k,v] of [['Plan',u.plan||(u.ok?'Full access':'-')],['Devices',u.used+(u.max?' of '+u.max:'')],['Expires',day(u.end)],['Joined',day(u.asked)]]){
       const d=el('div','',dl);el('dt',k,d);el('dd',v,d);
     }
     const row=el('div','',a,'row');
     const done=fn=>async()=>{await fn();await load()};
-    const pending=u.state==='Pending';
-    const g=el('div','',a,'grant');
-    el('span',pending?'Grant plan:':'Set plan:',g).style.fontWeight='600';
-    const sel=document.createElement('select');g.append(sel);
-    for(const k of ['basic','pro']){
-      const o=document.createElement('option');o.value=k;
-      o.textContent=k[0].toUpperCase()+k.slice(1)+' — Rs '+PLANS[k].price;
-      if(k===(u.want||u.plan||'basic'))o.selected=true;
-      sel.append(o);
+    const plan=PLANS[u.want];
+    if(u.state==='Pending'&&plan){
+      button(row,`Approve ${u.want} (Rs ${plan.price})`,'go',done(async()=>{
+        await change('users',u.id,{approved:B(true),plan:S(u.want),maxDevices:{integerValue:String(plan.devices)},
+          expiresAt:T(Date.now()+plan.days*864e5),approvedAt:T(Date.now()),devices:{arrayValue:{}}});
+        await change('payments',u.id,{status:S('approved')});
+      }));
+      button(row,'Reject','bad',done(()=>change('payments',u.id,{status:S('rejected')})),true);
+      button(row,'Screenshot','',async()=>{
+        const [r]=await api(at('payments',u.id)+'&select=shot:data->screenshot');
+        if(!r||!val(r.shot))throw Error('No screenshot found.');
+        const img=a.querySelector('img')||el('img','',a);
+        img.alt='Payment screenshot';img.src='data:image/jpeg;base64,'+val(r.shot);
+      });
     }
-    const mainBtn=el('button',pending?'Approve':'Update plan',g,'go');
-    mainBtn.onclick=async()=>{
-      mainBtn.disabled=true;
-      try{
-        const plan=PLANS[sel.value];
-        const fields={approved:B(true),plan:S(sel.value),maxDevices:{integerValue:String(plan.devices)},
-          expiresAt:T(Date.now()+plan.days*864e5),approvedAt:T(Date.now())};
-        if(pending)fields.devices={arrayValue:{}};
-        await change('users',u.id,fields);
-        if(pending)await change('payments',u.id,{status:S('approved')});
-        await load();
-      }catch(e){say(e.message);mainBtn.disabled=false}
-    };
-    if(pending)button(g,'Reject','bad',done(()=>change('payments',u.id,{status:S('rejected')})),true);
-    if(u.hasPay)button(g,'View screenshot','',async()=>{
-      const [r]=await api(at('payments',u.id)+'&select=shot:data->screenshot');
-      if(!r||!val(r.shot))throw Error('No screenshot found.');
-      const img=a.querySelector('img')||el('img','',a);
-      img.alt='Payment screenshot';img.src='data:image/jpeg;base64,'+val(r.shot);
-    });
     button(row,u.ok?'Revoke':'Activate free',u.ok?'bad':'',done(()=>change('users',u.id,{approved:B(!u.ok)})),true);
     button(row,'Reset devices','',done(()=>change('users',u.id,{devices:{arrayValue:{}}})),true);
   }
