@@ -103,7 +103,8 @@ async function load(){
   const rank={Pending:0,Active:1,Expired:2,Inactive:3};
   users=u.map(({id,data:d})=>{
     const x={id,email:val(d.email)||'?',name:val(d.name)||'',plan:val(d.plan)||'',end:Date.parse(val(d.expiresAt)||'')||0,
-      ok:val(d.approved)===true,max:Number(val(d.maxDevices))||0,used:(d.devices&&d.devices.arrayValue&&d.devices.arrayValue.values||[]).length,asked:Date.parse(val(d.requestedAt)||'')||0,pay:val(pay[id]&&pay[id].status),want:val(pay[id]&&pay[id].plan)};
+      ok:val(d.approved)===true,max:Number(val(d.maxDevices))||0,used:(d.devices&&d.devices.arrayValue&&d.devices.arrayValue.values||[]).length,asked:Date.parse(val(d.requestedAt)||'')||0,
+      pay:val(pay[id]&&pay[id].status),want:val(pay[id]&&pay[id].plan),hasPay:!!pay[id]};
     x.state=x.pay==='pending'?'Pending':x.ok?(x.end&&x.end<Date.now()?'Expired':'Active'):'Inactive';
     return x;
   }).sort((a,b)=>rank[a.state]-rank[b.state]||b.asked-a.asked);
@@ -152,35 +153,36 @@ function draw(){
     }
     const row=el('div','',a,'row');
     const done=fn=>async()=>{await fn();await load()};
-    if(u.state==='Pending'){
-      const g=el('div','',a,'grant');
-      const lbl=el('span','Grant plan:',g);lbl.style.fontWeight='600';
-      const sel=document.createElement('select');g.append(sel);
-      for(const k of ['basic','pro']){
-        const o=document.createElement('option');o.value=k;
-        o.textContent=k[0].toUpperCase()+k.slice(1)+' — Rs '+PLANS[k].price;
-        if(k===u.want)o.selected=true;
-        sel.append(o);
-      }
-      const approveBtn=el('button','Approve',g,'go');
-      approveBtn.onclick=async()=>{
-        approveBtn.disabled=true;
-        try{
-          const plan=PLANS[sel.value];
-          await change('users',u.id,{approved:B(true),plan:S(sel.value),maxDevices:{integerValue:String(plan.devices)},
-            expiresAt:T(Date.now()+plan.days*864e5),approvedAt:T(Date.now()),devices:{arrayValue:{}}});
-          await change('payments',u.id,{status:S('approved')});
-          await load();
-        }catch(e){say(e.message);approveBtn.disabled=false}
-      };
-      button(g,'Reject','bad',done(()=>change('payments',u.id,{status:S('rejected')})),true);
-      button(g,'View screenshot','',async()=>{
-        const [r]=await api(at('payments',u.id)+'&select=shot:data->screenshot');
-        if(!r||!val(r.shot))throw Error('No screenshot found.');
-        const img=a.querySelector('img')||el('img','',a);
-        img.alt='Payment screenshot';img.src='data:image/jpeg;base64,'+val(r.shot);
-      });
+    const pending=u.state==='Pending';
+    const g=el('div','',a,'grant');
+    el('span',pending?'Grant plan:':'Set plan:',g).style.fontWeight='600';
+    const sel=document.createElement('select');g.append(sel);
+    for(const k of ['basic','pro']){
+      const o=document.createElement('option');o.value=k;
+      o.textContent=k[0].toUpperCase()+k.slice(1)+' — Rs '+PLANS[k].price;
+      if(k===(u.want||u.plan||'basic'))o.selected=true;
+      sel.append(o);
     }
+    const mainBtn=el('button',pending?'Approve':'Update plan',g,'go');
+    mainBtn.onclick=async()=>{
+      mainBtn.disabled=true;
+      try{
+        const plan=PLANS[sel.value];
+        const fields={approved:B(true),plan:S(sel.value),maxDevices:{integerValue:String(plan.devices)},
+          expiresAt:T(Date.now()+plan.days*864e5),approvedAt:T(Date.now())};
+        if(pending)fields.devices={arrayValue:{}};
+        await change('users',u.id,fields);
+        if(pending)await change('payments',u.id,{status:S('approved')});
+        await load();
+      }catch(e){say(e.message);mainBtn.disabled=false}
+    };
+    if(pending)button(g,'Reject','bad',done(()=>change('payments',u.id,{status:S('rejected')})),true);
+    if(u.hasPay)button(g,'View screenshot','',async()=>{
+      const [r]=await api(at('payments',u.id)+'&select=shot:data->screenshot');
+      if(!r||!val(r.shot))throw Error('No screenshot found.');
+      const img=a.querySelector('img')||el('img','',a);
+      img.alt='Payment screenshot';img.src='data:image/jpeg;base64,'+val(r.shot);
+    });
     button(row,u.ok?'Revoke':'Activate free',u.ok?'bad':'',done(()=>change('users',u.id,{approved:B(!u.ok)})),true);
     button(row,'Reset devices','',done(()=>change('users',u.id,{devices:{arrayValue:{}}})),true);
   }
